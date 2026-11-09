@@ -53,7 +53,9 @@ All of it lives in the `infrastructure` repository, `terraform/scaleway/opendata
 - `../default/dns`: the zone `scw.opendatahub.testingmachine.eu` (project Default), the
   records of the proxies, and the environment's DNS key for cert-manager and external-dns,
   copied by `from-terraform.py`.
-- `proxy`: `proxy-opendatahub-test`, the Caddy in front of the cluster's ingress.
+- `proxy`: `proxy-opendatahub-test`, the Caddy in front of the cluster's ingress. Its
+  hosts are added in `ansible/playbooks/proxy-opendatahub-test.yml` and applied by hand;
+  see `ansible/readme.md`, "Scaleway Caddy proxies", in the infrastructure repository.
 - `db`: the `timeseries` and `content` PostgreSQL instances, copied to the sops file via
   `from-terraform.py`.
 - `../digital/opensearch`, `../digital/loki`: where `fluent-bit` ships the logs, shared by
@@ -120,6 +122,24 @@ Deleting is done on the receiving side (infrastructure repository): ISM policies
 The release is installed only where the sops file has `fluentBit` (see
 [secrets](../deploy/secrets/README.md#fluentbit)); hosts are in
 `deploy/values/fluent-bit/scaleway-<env>.yaml`.
+
+## Growing a volume
+
+Block volumes grow in place, online; they never shrink. A StatefulSet's claim template
+cannot be changed, so after patching the claims the StatefulSet is recreated without its
+pods. For MongoDB:
+
+```sh
+for i in 0 1 2; do
+  kubectl -n core patch pvc datadir-mongodb-$i -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'
+done
+# set persistence.size in values/mongodb/scaleway.yaml to the same size, then
+kubectl -n core delete sts mongodb --cascade=orphan
+cd deploy && helmfile -e test apply -l name=mongodb
+```
+
+The organization's block storage quota (SBS 5K, per zone) caps the total; a resize beyond
+it stays pending with `quota exceeded` in the claim's events.
 
 ## Replacing the cluster
 
