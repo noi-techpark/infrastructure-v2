@@ -236,40 +236,9 @@ releases:
     version: 1.0.4
     inherit: [template: default]
 
-  - name: router
-    namespace: core
-    labels:
-      tier: apps
-    chart: ../infrastructure/helm/router
-    needs: [core/rabbitmq]
-    inherit: [template: default]
-
-  - name: raw-writer
-    namespace: core
-    labels:
-      tier: apps
-    chart: ../infrastructure/helm/raw-writer
-    needs: [core/rabbitmq, core/mongodb-users]
-    inherit: [template: default]
-
-  - name: raw-writer-2
-    namespace: core
-    labels:
-      tier: apps
-    chart: ../infrastructure/helm/raw-writer-2
-    needs: [core/rabbitmq, core/mongodb-users]
-    inherit: [template: default]
-    values:
-      - image:
-          tag: {{ .Values.imageTags.rawWriter2 | quote }}
-
-  - name: raw-data-bridge
-    namespace: core
-    labels:
-      tier: apps
-    chart: ../infrastructure/helm/raw-data-bridge
-    needs: [core/mongodb-users]
-    inherit: [template: default]
+  # router, raw-writer, raw-writer-2 and raw-data-bridge are deployed by their CI workflows
+  # (.github/workflows/odh-v2-core-*.yaml), on a new cluster too: run them by hand after the
+  # data tier. ninja-api and bdp-core likewise, from their own repositories.
 
   - name: files
     namespace: core
@@ -285,33 +254,6 @@ releases:
     chart: ../infrastructure/helm/analytics
     inherit: [template: default]
 
-  # ninja-api and bdp-core are deployed by the CD of their own repositories, which sets
-  # the image per commit; kept here as reference for a first install by hand.
-{{- /*
-  - name: ninja-api
-    namespace: core
-    labels:
-      tier: apps
-    missingFileHandler: Debug
-    chart: https://github.com/noi-techpark/it.bz.opendatahub.api.mobility-ninja/raw/06b9b6f6a18fa3161c8bc631360fc062fb738f16/infrastructure/helm/ninja-api-2.0.0.tgz
-    needs: [kube-system/cluster-secrets]
-    values:
-      - https://raw.githubusercontent.com/noi-techpark/it.bz.opendatahub.api.mobility-ninja/06b9b6f6a18fa3161c8bc631360fc062fb738f16/infrastructure/helm/{{ .Environment.Name }}.yaml
-      - values/ninja-api/scaleway-{{ .Environment.Name }}.yaml
-
-  - name: bdp-core
-    namespace: core
-    labels:
-      tier: apps
-    missingFileHandler: Debug
-    chart: https://github.com/noi-techpark/bdp-core/raw/7f00322649b0aa4497eb30a9d6f1fba51999b793/infrastructure/helm/bdp-core-2.0.0.tgz
-    needs: [kube-system/cluster-secrets]
-    values:
-      - https://raw.githubusercontent.com/noi-techpark/bdp-core/7f00322649b0aa4497eb30a9d6f1fba51999b793/infrastructure/helm/{{ .Environment.Name }}.yaml
-      - values/bdp-core/scaleway-{{ .Environment.Name }}.yaml
-      - env:
-          LOG_APPLICATION_VERSION: helm-setup
-*/}}
 
   # ── public transport ──────────────────────────────────────────────────────
 

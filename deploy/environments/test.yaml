@@ -37,6 +37,3 @@ oauthCollector:
   authorizationUri: https://auth.opendatahub.testingmachine.eu/auth
   tokenUri: https://auth.opendatahub.testingmachine.eu/auth/realms/noi/protocol/openid-connect/token
   clientId: odh-mobility-datacollector
-
-imageTags:
-  rawWriter2: latest

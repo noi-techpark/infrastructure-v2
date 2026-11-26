@@ -34,6 +34,3 @@ oauthCollector:
   authorizationUri: https://auth.opendatahub.com/auth
   tokenUri: https://auth.opendatahub.com/auth/realms/noi/protocol/openid-connect/token
   clientId: odh-mobility-datacollector
-
-imageTags:
-  rawWriter2: 597a2ffe8d7f3b1f23d3775a6a551c03563aad45

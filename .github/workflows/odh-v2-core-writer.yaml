@@ -46,7 +46,19 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Deploy on cluster
+      - name: Deploy on cluster (test, Scaleway)
+        if: github.ref == 'refs/heads/main'
+        uses: noi-techpark/github-actions/helm-deploy-scw@v3
+        with:
+          k8s-name: ${{ env.PROJECT_NAME }}
+          k8s-namespace: ${{ env.KUBERNETES_NAMESPACE }}
+          chart-path: ${{ env.KUBERNETES_CHART_PATH }}
+          values-file: ${{ env.KUBERNETES_VALUE_PATH }}
+          scw-access-key: ${{ secrets.SCW_DEV_ACCESS_KEY_ID }}
+          scw-secret-key: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
+
+      - name: Deploy on cluster (prod, AWS)
+        if: github.ref == 'refs/heads/prod'
         uses: noi-techpark/github-actions/helm-deploy@v2
         with:
           k8s-name: ${{ env.PROJECT_NAME }}

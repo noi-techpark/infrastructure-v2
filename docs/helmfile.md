@@ -24,8 +24,8 @@ deploy/                       what runs where
   values/<release>/
     values.yaml               any cloud, any environment
     scaleway.yaml             Scaleway specifics (storage classes, backup target)
-    <env>.yaml                per environment (image tags, AWS-era hostnames)
-    scaleway-<env>.yaml       Scaleway per environment (hostnames under scw.opendatahub.testingmachine.eu)
+    <env>.yaml                per environment (image tags, hostnames)
+    scaleway-<env>.yaml       Scaleway per environment (TLS at the proxy instead of the ingress)
   aws/                        everything only the manual AWS setup in helm.md uses:
     values/<release>/         AWS-only releases, and aws.yaml / aws-<env>.yaml overlays
     manifests/                storage classes, Route53 issuers, pomerium kustomization
@@ -94,8 +94,17 @@ helmfile -e test diff
 helmfile -e test apply
 
 # a single release
-helmfile -e test apply -l name=raw-data-bridge
+helmfile -e test apply -l name=files
 ```
+
+Not in the helmfile: router, raw-writer, raw-writer-2 and raw-data-bridge are deployed by
+their workflows in `.github/workflows/odh-v2-core-*.yaml` (`main` to test on Scaleway,
+`prod` to AWS for now), ninja-api and bdp-core by their own repositories. On a new cluster,
+run those workflows by hand once the data tier is up.
+
+Hostnames are the final ones. DNS for them still points to AWS and moves to Scaleway
+later, all at once; until then they are reached through the proxy with
+`curl --resolve <host>:443:<proxy IP>`.
 
 ## Logs
 
@@ -191,6 +200,5 @@ done
 
 ## Not covered yet
 
-- pomerium: on AWS a kustomization (`deploy/aws/manifests/pomerium`, see [helm.md](helm.md#pomerium-ingress-protected-endpoints));
-  on Scaleway it needs a chart, its own reserved IP and DNS records, and a Keycloak client
+- pomerium: not deployed on Scaleway; it is being retired on AWS too
 - notifier (no chart in the repository)

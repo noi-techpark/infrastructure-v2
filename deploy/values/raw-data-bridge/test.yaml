@@ -1,22 +1,10 @@
+# No authentication in front of it. TLS ends at the proxy (proxy-opendatahub-test); the
+# ingress serves plain HTTP behind it.
 ingress:
   enabled: true
-
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-dns-prod
-    ingress.pomerium.io/pass_identity_headers: 'true'
-    ingress.pomerium.io/policy: |
-      allow:
-        or:
-          - claim/odh-cluster-roles: "CLUSTER:ADMIN"
-          - claim/odh-cluster-roles: "CLUSTER:RAW:READ"
-
-  className: pomerium
-  tls:
-    - hosts:
-      - raw.internal.testingmachine.eu
-      secretName: tls-raw-data-bridge
+  className: nginx
   hosts:
-    - host: raw.internal.testingmachine.eu
+    - host: raw.dev.testingmachine.eu
       paths:
         - path: "/"
           pathType: Prefix
