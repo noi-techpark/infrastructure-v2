@@ -75,9 +75,10 @@ luaScripts:
     -- Fields that apps log sometimes as text, sometimes as number or object (e.g. MongoDB's
     -- attr.user). OpenSearch maps a field by the first value of the day and rejects the other
     -- kind, so these are always sent as text; objects as JSON. Same list as Filebeat on AWS,
-    -- plus id, attr.error and source (text in the content API, an object {file, function,
-    -- line} in apps that log their code location).
-    local fields = { {"id"}, {"error"}, {"station"}, {"source"}, {"attr", "user"}, {"attr", "error"} }
+    -- plus id, attr.error, attr.index (MongoDB: a number or an index name like "_id_") and
+    -- source (text in the content API, an object {file, function, line} in apps that log
+    -- their code location).
+    local fields = { {"id"}, {"error"}, {"station"}, {"source"}, {"attr", "user"}, {"attr", "error"}, {"attr", "index"} }
 
     local function encode(v)
       local t = type(v)
