@@ -1,9 +1,0 @@
-# TLS ends at the proxy (proxy-opendatahub-test); the ingress serves plain HTTP behind it.
-# For TLS in the cluster as well, swap in the commented lines and point the proxy site at
-# https. DNS01 needs the host's zone on Scaleway DNS; HTTP01 challenges would reach the proxy.
-ingress:
-  annotations:
-    cert-manager.io/issuer: null
-    # cert-manager.io/cluster-issuer: letsencrypt-dns-prod
-  tls: false
-  # tls: true

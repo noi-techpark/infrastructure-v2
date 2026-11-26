@@ -1,6 +1,0 @@
-# Retain, so deleting a PVC never deletes the database volume underneath.
-# 500 GiB like the AWS clusters, which use 155 GiB (prod) and 117 GiB (dev) of it. Volumes grow
-# in place later; the StatefulSet's claim template cannot, see docs/helmfile.md.
-persistence:
-  storageClass: sbs-default-retain
-  size: 500Gi

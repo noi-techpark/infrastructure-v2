@@ -22,20 +22,17 @@ deploy/                       what runs where
   environments/<env>.yaml     non-secret per-environment settings
   secrets/<env>.yaml          sops-encrypted; init.sh creates and extends them
   values/<release>/
-    values.yaml               any cloud, any environment
-    scaleway.yaml             Scaleway specifics (storage classes, backup target)
+    values.yaml               every environment
     <env>.yaml                per environment (image tags, hostnames)
-    scaleway-<env>.yaml       Scaleway per environment (TLS at the proxy instead of the ingress)
   aws/                        everything only the manual AWS setup in helm.md uses:
     values/<release>/         AWS-only releases, and aws.yaml / aws-<env>.yaml overlays
     manifests/                storage classes, Route53 issuers, pomerium kustomization
 infrastructure/helm/          charts we author, nothing environment-specific
 ```
 
-A release picks up `values.yaml`, `scaleway.yaml`, `<env>.yaml` and `scaleway-<env>.yaml`
-in that order; each is optional. The helmfile never reads `deploy/aws/`; it goes away with
-the AWS clusters, together with helm.md. After that, `scaleway.yaml` and
-`scaleway-<env>.yaml` can be folded into `values.yaml` and `<env>.yaml`.
+A release picks up `values.yaml`, then `<env>.yaml`; each is optional. The helmfile never
+reads `deploy/aws/`: the manual AWS setup in helm.md layers `aws/values/<release>/aws.yaml`
+over `values.yaml` to keep the AWS settings, and both go away with the AWS clusters.
 
 ## Scaleway prerequisites
 
@@ -99,12 +96,14 @@ helmfile -e test apply -l name=files
 
 Not in the helmfile: router, raw-writer, raw-writer-2 and raw-data-bridge are deployed by
 their workflows in `.github/workflows/odh-v2-core-*.yaml` (`main` to test on Scaleway,
-`prod` to AWS for now), ninja-api and bdp-core by their own repositories. On a new cluster,
+`prod` to AWS for now), ninja-api, bdp-core and analytics by their own repositories. On a new cluster,
 run those workflows by hand once the data tier is up.
 
-Hostnames are the final ones. DNS for them still points to AWS and moves to Scaleway
-later, all at once; until then they are reached through the proxy with
-`curl --resolve <host>:443:<proxy IP>`.
+Hostnames are the final ones. Where DNS already points at the ingress load balancer
+(`ingress-opendatahub-test.scw.opendatahub.testingmachine.eu`), the ingress terminates TLS
+with an HTTP-01 certificate from the namespaced issuer `letsencrypt-prod`, as on AWS.
+DNS-01 does not work for these names: `testingmachine.eu` is on Route 53, out of reach for
+the Scaleway solver. A host whose DNS still points to AWS gets no certificate until it moves.
 
 ## Logs
 
@@ -130,7 +129,7 @@ Deleting is done on the receiving side (infrastructure repository): ISM policies
 
 The release is installed only where the sops file has `fluentBit` (see
 [secrets](../deploy/secrets/README.md#fluentbit)); hosts are in
-`deploy/values/fluent-bit/scaleway-<env>.yaml`.
+`deploy/values/fluent-bit/<env>.yaml`.
 
 ## Growing a volume
 
@@ -142,7 +141,7 @@ pods. For MongoDB:
 for i in 0 1 2; do
   kubectl -n core patch pvc datadir-mongodb-$i -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'
 done
-# set persistence.size in values/mongodb/scaleway.yaml to the same size, then
+# set persistence.size in values/mongodb/values.yaml to the same size, then
 kubectl -n core delete sts mongodb --cascade=orphan
 cd deploy && helmfile -e test apply -l name=mongodb
 ```

@@ -3,7 +3,7 @@
 # from the pod label log-retention (10d, 30d or 90d), 30d when missing or unknown; OpenSearch
 # ISM policies and Loki's retention_stream delete by class (infrastructure repo,
 # terraform/scaleway/digital/opensearch/ism.tf and ansible/files/loki-scw/config.yaml).
-# Hosts and the cluster name come from scaleway-<env>.yaml, passwords from the fluent-bit
+# Hosts and the cluster name come from <env>.yaml, passwords from the fluent-bit
 # secret rendered by cluster-secrets.
 
 envFrom:

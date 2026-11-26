@@ -1,8 +1,13 @@
-# No authentication in front of it. TLS ends at the proxy (proxy-opendatahub-test); the
-# ingress serves plain HTTP behind it.
+# No authentication in front of it.
 ingress:
   enabled: true
   className: nginx
+  annotations:
+    cert-manager.io/issuer: letsencrypt-prod
+  tls:
+    - hosts:
+        - raw.dev.testingmachine.eu
+      secretName: tls-raw-data-bridge
   hosts:
     - host: raw.dev.testingmachine.eu
       paths:

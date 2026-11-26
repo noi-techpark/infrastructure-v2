@@ -47,18 +47,15 @@ helmDefaults:
   timeout: 600
   createNamespace: true
 
-# Every release reads, in order and each optional: values/<release>/values.yaml (any
-# cloud), scaleway.yaml (this cloud), <env>.yaml, scaleway-<env>.yaml (this cloud and
-# environment, e.g. hostnames). The aws*.yaml files next to them serve only the manual
-# AWS setup in docs/helm.md and go away with it.
+# Every release reads values/<release>/values.yaml, then <env>.yaml; each is optional.
+# The manual AWS setup in docs/helm.md layers deploy/aws/values/<release>/aws.yaml on top
+# instead and goes away with the AWS clusters.
 templates:
   default:
     missingFileHandler: Debug
     values:
       - values/{{`{{ .Release.Name }}`}}/values.yaml
-      - values/{{`{{ .Release.Name }}`}}/scaleway.yaml
       - values/{{`{{ .Release.Name }}`}}/{{`{{ .Environment.Name }}`}}.yaml
-      - values/{{`{{ .Release.Name }}`}}/scaleway-{{`{{ .Environment.Name }}`}}.yaml
 
 # Tiers, applied in this order on a new cluster with -l tier=<name>:
 # platform, monitoring (its CRDs are used by the data tier), data, apps.
@@ -238,7 +235,7 @@ releases:
 
   # router, raw-writer, raw-writer-2 and raw-data-bridge are deployed by their CI workflows
   # (.github/workflows/odh-v2-core-*.yaml), on a new cluster too: run them by hand after the
-  # data tier. ninja-api and bdp-core likewise, from their own repositories.
+  # data tier. ninja-api, bdp-core and analytics likewise, from their own repositories.
 
   - name: files
     namespace: core
@@ -246,14 +243,6 @@ releases:
       tier: data
     chart: ../infrastructure/helm/nginx-fileserver
     inherit: [template: default]
-
-  - name: analytics
-    namespace: core
-    labels:
-      tier: apps
-    chart: ../infrastructure/helm/analytics
-    inherit: [template: default]
-
 
   # ── public transport ──────────────────────────────────────────────────────
 

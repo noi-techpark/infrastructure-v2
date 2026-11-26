@@ -8,6 +8,7 @@ configuration:
         region: eu-west-1
 
   # Velero Volume Snapshot Location Configuration.
+  defaultVolumesToFsBackup: false
   volumeSnapshotLocation:
     - name: default
       provider: aws
@@ -30,3 +31,8 @@ serviceAccount:
     annotations:
       # AWS EKS Role ARN for Velero
       eks.amazonaws.com/role-arn: arn:aws:iam::828408288281:role/AmazonEKSVeleroRole
+
+# Chart defaults, which values.yaml changes for Scaleway.
+snapshotsEnabled: true
+deployNodeAgent: false
+upgradeCRDs: true

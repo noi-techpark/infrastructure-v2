@@ -1,3 +1,6 @@
+global:
+  dnsService: kube-dns
+
 ingester:
   persistence:
     storageClass: "gp3"

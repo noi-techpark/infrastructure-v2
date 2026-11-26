@@ -12,11 +12,16 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    # Internal port: allow from any pod in the same namespace
+    # Internal port: pods in the same namespace and in the listed ones
     - ports:
         - port: {{ .Values.ports.internal }}
       from:
         - podSelector: {}
+        {{- range .Values.networkPolicy.internalNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
     # External port: allow from the ingress controller namespace only
     - ports:
         - port: {{ .Values.ports.external }}

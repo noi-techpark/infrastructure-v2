@@ -128,6 +128,7 @@ helm repo add bitnami https://charts.bitnami.com/bitnami
 ```sh
 helm install mongodb bitnami/mongodb \
   --values deploy/values/mongodb/values.yaml \
+  --values deploy/aws/values/mongodb/aws.yaml \
   --namespace core
 ```
 > [!WARNING]
@@ -141,6 +142,7 @@ export MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace "core" mongodb -o 
 
 helm upgrade mongodb bitnami/mongodb \
   --values deploy/values/mongodb/values.yaml \
+  --values deploy/aws/values/mongodb/aws.yaml \
   --set auth.rootPassword=$MONGODB_ROOT_PASSWORD \
   --set auth.replicaSetKey=$MONGODB_REPLICA_SET_KEY \
   --version 14.6.1 \
@@ -558,11 +560,6 @@ helm upgrade --install anshar infrastructure/helm/anshar \
   --namespace pt
 ```
 
-### Analytics
-Frontend application that uses Ninja-API to visualize mobility data on maps and charts
-```sh
-helm upgrade --install analytics infrastructure/helm/analytics --namespace core --values deploy/values/analytics/values.yaml
-```
 ### Nginx fileserver
 Nginx with internal write, external readonly for file publication
 ```sh

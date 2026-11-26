@@ -1,0 +1,4 @@
+# The AWS clusters' settings, which values.yaml changes for Scaleway.
+persistence:
+  storageClass: ""
+  size: 32Gi

@@ -19,6 +19,8 @@ persistence:
   accessMode: ReadWriteOnce
   size: 5Gi
   mountPath: /data
+  # Hand the volume's root to nginx at start, for storage that ignores fsGroup.
+  chownMountPath: false
 
 # ── Ingress ───────────────────────────────────────────────────────────────────
 ingress:
@@ -36,6 +38,8 @@ networkPolicy:
   enabled: true
   # Namespace where the ingress controller runs
   ingressControllerNamespace: ingress-nginx
+  # Other namespaces whose pods may use the internal port
+  internalNamespaces: []
 
 # ── Resources ─────────────────────────────────────────────────────────────────
 resources:
