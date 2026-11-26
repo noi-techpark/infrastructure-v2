@@ -3,7 +3,7 @@
 
 certManager:
   email: digital@noi.bz.it
-  namespaces: [core, collector, monitoring, parking, pt]
+  namespaces: [core, collector, legacy-collector, monitoring, parking, pt]
   # DNS01 solver for the letsencrypt-dns-* cluster issuers; empty until the Scaleway DNS
   # zone exists, and those issuers are not created meanwhile.
   dns01: {}

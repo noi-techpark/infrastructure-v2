@@ -3,7 +3,7 @@
 
 certManager:
   email: digital@noi.bz.it
-  namespaces: [core, collector, monitoring, parking, pt]
+  namespaces: [core, collector, legacy-collector, monitoring, parking, pt]
   # DNS01 solver for the letsencrypt-dns-* cluster issuers, in the Scaleway zone
   # scw.opendatahub.testingmachine.eu. Credentials come from the webhook's environment.
   dns01:
