@@ -21,6 +21,10 @@ deploy/secrets/init.sh deploy/secrets/<env>.yaml
 # 2. everything Terraform created (infrastructure repo, terraform/scaleway/opendatahub-<env>)
 deploy/secrets/from-terraform.py deploy/secrets/<env>.yaml ../infrastructure/terraform/scaleway/opendatahub-<env>
 
+# 2b. adding a component to an environment that already runs: write only its keys
+deploy/secrets/from-terraform.py deploy/secrets/<env>.yaml ../infrastructure/terraform/scaleway/opendatahub-<env> \
+  --only catalogPostgres,iamPostgres,catalogS3
+
 # 3. what neither can produce, by hand
 sops deploy/secrets/<env>.yaml
 

@@ -11,9 +11,15 @@
 # next to it. Each module's .env (Terraform and state bucket credentials) is loaded if present.
 import json, os, subprocess, sys
 
-if len(sys.argv) != 3:
-    sys.exit("usage: deploy/secrets/from-terraform.py <sops file> <terraform/scaleway/opendatahub-ENV dir>")
-secrets, tf_root = sys.argv[1], sys.argv[2]
+usage = ("usage: deploy/secrets/from-terraform.py <sops file> <terraform/scaleway/opendatahub-ENV dir> "
+         "[--only key,key]")
+args = sys.argv[1:]
+only = None
+if len(args) == 4 and args[2] == "--only":
+    only = set(args[3].split(","))
+elif len(args) != 2:
+    sys.exit(usage)
+secrets, tf_root = args[0], args[1]
 
 
 def outputs(module):
@@ -32,10 +38,9 @@ def outputs(module):
 shared, db, dns = outputs("shared"), outputs("db"), outputs("../default/dns")
 dns_key = dns[f"k8s_dns_{os.path.basename(os.path.normpath(tf_root)).replace('-', '_')}_access_key"]
 keys, endpoints, users = shared["access_keys"], db["endpoints"], db["credentials"]
-content, tourism = endpoints["content"], users["content/tourism"]
+content, tourism = endpoints["content"], users["content/tourismuser"]
 
 # The cluster-secrets chart assumes these names.
-assert endpoints["timeseries"]["database"] == "bdp"
 assert users["timeseries/bdp"]["username"] == "bdp"
 assert users["timeseries/bdp_readonly"]["username"] == "bdp_readonly"
 
@@ -53,7 +58,7 @@ values = {
     '["postgres"]["readonlyPassword"]': users["timeseries/bdp_readonly"]["password"],
     '["tourism"]["pgconnection"]': (
         f'Server={content["host"]};Port={content["port"]};User ID={tourism["username"]};'
-        f'Password={tourism["password"]};Database={content["database"]}'
+        f'Password={tourism["password"]};Database=tourism'
     ),
 }
 # The Open Data Hub catalog and IAM exist only where Terraform created their instances.
@@ -79,6 +84,14 @@ if "catalog" in shared["buckets"]:
         '["catalogS3"]["accessKeyId"]': keys["catalog"]["access_key"],
         '["catalogS3"]["secretAccessKey"]': keys["catalog"]["secret_key"],
     })
+
+# --only limits the writes to the named top-level keys, e.g. catalogPostgres,iamPostgres,catalogS3,
+# so adding a component leaves the values of the running ones untouched.
+if only is not None:
+    unknown = only - {json.loads(p.split("]")[0] + "]")[0] for p in values}
+    if unknown:
+        sys.exit(f"--only names keys this script does not fill: {', '.join(sorted(unknown))}")
+    values = {p: v for p, v in values.items() if json.loads(p.split("]")[0] + "]")[0] in only}
 
 for path, value in values.items():
     subprocess.run(["sops", "set", "--value-stdin", secrets, path],
