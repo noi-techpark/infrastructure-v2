@@ -1,0 +1,28 @@
+{{- range $instance := list "catalogPostgres" "iamPostgres" }}
+{{- $pg := index $.Values $instance }}
+{{- if $pg.host }}
+{{- $port := required (printf "%s.port" $instance) $pg.port | toString }}
+{{- range $name, $b := $pg.bindings }}
+{{- $password := required (printf "%s.passwords.%s" $instance $b.username) (index ($pg.passwords | default dict) $b.username) }}
+{{- /* A schema other than public is the role's own; the URI sets it for clients that ignore the role's search_path. */}}
+{{- $params := ternary "" (printf "&search_path=%s" $b.schema) (eq $b.schema "public") }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}-postgres-svcbind
+  namespace: core
+type: servicebinding.io/postgresql
+stringData:
+  type: postgresql
+  provider: rds
+  host: {{ $pg.host | quote }}
+  port: {{ $port | quote }}
+  username: {{ $b.username }}
+  password: {{ $password | quote }}
+  db: {{ $b.db }}
+  schema: {{ $b.schema }}
+  uri: {{ printf "postgres://%s:%s@%s:%s/%s?sslmode=require%s" $b.username (urlquery $password) $pg.host $port $b.db $params | quote }}
+{{- end }}
+{{- end }}
+{{- end }}

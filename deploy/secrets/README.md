@@ -61,6 +61,9 @@ After a new key, rotate the values themselves too: old versions in git stay read
 | `scalewayDns.accessKey`, `scalewayDns.secretKey` | Terraform `default/dns`, output `k8s_dns_opendatahub_<env>_access_key` | `from-terraform.py` |
 | `postgres.host`, `postgres.port`, `postgres.readwritePassword`, `postgres.readonlyPassword` | Terraform `db`, outputs `endpoints.timeseries`, `credentials["timeseries/bdp"]`, `credentials["timeseries/bdp_readonly"]` | `from-terraform.py` |
 | `tourism.pgconnection` | Terraform `db`, built from `endpoints.content` and `credentials["content/tourism"]` | `from-terraform.py` |
+| `catalogPostgres.host`, `catalogPostgres.port`, `catalogPostgres.passwords.{catalog_api,orchestrator,querify}` | Terraform `db`, outputs `endpoints.catalog`, `credentials["catalog/catalog_api"]`, `["catalog/orchestrator"]`, `["catalog/querify"]` | `from-terraform.py` |
+| `iamPostgres.host`, `iamPostgres.port`, `iamPostgres.passwords.iam_owner` | Terraform `db`, outputs `endpoints.iam`, `credentials["iam/iam_owner"]` | `from-terraform.py` |
+| `catalogS3.bucketName`, `catalogS3.accessKeyId`, `catalogS3.secretAccessKey` | Terraform `shared`, outputs `buckets.catalog`, `access_keys.catalog` | `from-terraform.py` |
 | `registry.readToken`, `registry.readWriteToken` | GitHub PATs of `noi-techpark-bot`, `read:packages` / `write:packages` | by hand |
 | `oauthCollector.clientSecret` | Keycloak, realm `noi`, client `odh-mobility-datacollector` → Credentials | by hand |
 | `fluentBit.opensearchPassword` | Terraform `digital/opensearch`, output `opensearch_fluentbit_password` | by hand, see below |
@@ -69,6 +72,15 @@ After a new key, rotate the values themselves too: old versions in git stay read
 Non-secret values that also come from Terraform live in `deploy/environments/<env>.yaml`:
 `ingress.lbId` (`kubernetes` output `ingress_lb_id`) and `velero.bucket`
 (`shared` output `buckets.velero`).
+
+### Open Data Hub catalog and IAM
+
+Only for environments where Terraform created them (test so far): `from-terraform.py` fills
+`catalogPostgres`, `iamPostgres` and `catalogS3` when the `catalog` and `iam` database
+instances and the `catalog` bucket exist, and `init.sh` leaves them out. The chart renders
+`catalog-api-`, `catalog-orchestrator-`, `querify-` and `iam-postgres-svcbind` and `catalog-s3`
+in `core` only where the host or bucket is set; the users, databases and schemas are in its
+`values.yaml`.
 
 ### fluentBit
 

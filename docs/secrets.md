@@ -125,6 +125,12 @@ Used by the raw writer and bridge to store and retrieve raw data.
 ```
 
 
+## Open Data Hub catalog and IAM
+Rendered by the `cluster-secrets` release from the sops file, never created by hand (see
+`deploy/secrets/README.md`): `catalog-api-postgres-svcbind`, `catalog-orchestrator-postgres-svcbind`,
+`querify-postgres-svcbind` and `iam-postgres-svcbind` (type `servicebinding.io/postgresql`, URIs with
+`sslmode=require`), and `catalog-s3` (same keys as `raw-s3`), all in `core`.
+
 # Expose secrets to other namespaces
 Secrets are namespace-bound in Kubernetes.  
 To make certain secrets available across namespaces, we use kubernetes-reflector.

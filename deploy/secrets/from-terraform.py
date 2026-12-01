@@ -56,7 +56,31 @@ values = {
         f'Password={tourism["password"]};Database={content["database"]}'
     ),
 }
+# The Open Data Hub catalog and IAM exist only where Terraform created their instances.
+if "catalog" in endpoints:
+    catalog = endpoints["catalog"]
+    values.update({
+        '["catalogPostgres"]["host"]': catalog["host"],
+        '["catalogPostgres"]["port"]': str(catalog["port"]),
+    })
+    for user in ("catalog_api", "orchestrator", "querify"):
+        assert users[f"catalog/{user}"]["username"] == user
+        values[f'["catalogPostgres"]["passwords"]["{user}"]'] = users[f"catalog/{user}"]["password"]
+if "iam" in endpoints:
+    assert users["iam/iam_owner"]["username"] == "iam_owner"
+    values.update({
+        '["iamPostgres"]["host"]': endpoints["iam"]["host"],
+        '["iamPostgres"]["port"]': str(endpoints["iam"]["port"]),
+        '["iamPostgres"]["passwords"]["iam_owner"]': users["iam/iam_owner"]["password"],
+    })
+if "catalog" in shared["buckets"]:
+    values.update({
+        '["catalogS3"]["bucketName"]': shared["buckets"]["catalog"],
+        '["catalogS3"]["accessKeyId"]': keys["catalog"]["access_key"],
+        '["catalogS3"]["secretAccessKey"]': keys["catalog"]["secret_key"],
+    })
+
 for path, value in values.items():
     subprocess.run(["sops", "set", "--value-stdin", secrets, path],
                    input=json.dumps(value), text=True, check=True, stdout=subprocess.DEVNULL)
-    print(f"set {path:36} len={len(value)}")
+    print(f"set {path:50} len={len(value)}")

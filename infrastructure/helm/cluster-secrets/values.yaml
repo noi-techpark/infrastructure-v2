@@ -33,3 +33,15 @@ postgres:
   schemas: intimev2,public
   readwriteUser: bdp
   readonlyUser: bdp_readonly
+
+# Servicebindings of the Open Data Hub catalog's databases, one per binding name, each
+# named <name>-postgres-svcbind. Rendered only where the sops file sets the instance's
+# host; passwords come from <instance>.passwords.<username>.
+catalogPostgres:
+  bindings:
+    catalog-api: {username: catalog_api, db: catalog, schema: public}
+    catalog-orchestrator: {username: orchestrator, db: catalog, schema: orchestrator}
+    querify: {username: querify, db: querify, schema: public}
+iamPostgres:
+  bindings:
+    iam: {username: iam_owner, db: iam, schema: public}

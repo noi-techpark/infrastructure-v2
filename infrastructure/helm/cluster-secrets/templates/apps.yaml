@@ -11,6 +11,22 @@ stringData:
   secretAccessKey: {{ required "rawS3.secretAccessKey" $s3.secretAccessKey | quote }}
   region: {{ required "objectStorage.region" .Values.objectStorage.region | quote }}
   endpoint: {{ required "objectStorage.endpoint" .Values.objectStorage.endpoint | quote }}
+{{- /* catalog-internal of the Open Data Hub catalog; only where the environment has its bucket */}}
+{{- with .Values.catalogS3 }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: catalog-s3
+  namespace: core
+type: Opaque
+stringData:
+  bucketName: {{ required "catalogS3.bucketName" .bucketName | quote }}
+  accessKeyId: {{ required "catalogS3.accessKeyId" .accessKeyId | quote }}
+  secretAccessKey: {{ required "catalogS3.secretAccessKey" .secretAccessKey | quote }}
+  region: {{ required "objectStorage.region" $.Values.objectStorage.region | quote }}
+  endpoint: {{ required "objectStorage.endpoint" $.Values.objectStorage.endpoint | quote }}
+{{- end }}
 ---
 {{- $oauth := .Values.oauthCollector }}
 apiVersion: v1
